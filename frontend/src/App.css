@@ -1,0 +1,987 @@
+/* =====================================================
+   SIH1627 - Medicine Inventory & Supply Chain
+   Main Application Styles
+===================================================== */
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+
+  --text: #172033;
+  --text-light: #667085;
+  --border: #e6e9ef;
+  --background: #f5f7fb;
+  --white: #ffffff;
+
+  --sidebar-width: 260px;
+  --topbar-height: 76px;
+
+  --shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 8px 25px rgba(16, 24, 40, 0.07);
+}
+
+/* =====================================================
+   APP
+===================================================== */
+
+.app {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+/* Logo */
+
+.logo-section {
+  height: 90px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+}
+
+.logo-section h2 {
+  font-size: 18px;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.logo-section span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--primary);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Hospital profile */
+
+.hospital-profile {
+  margin: 20px 16px;
+  padding: 13px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hospital-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #dbeafe;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hospital-profile div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.hospital-profile strong {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hospital-profile span:not(.online-dot) {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-light);
+  font-size: 10px;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Navigation */
+
+.sidebar-nav {
+  padding: 0 14px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-title {
+  margin: 8px 12px 10px;
+  color: #98a2b3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #667085;
+  min-height: 45px;
+  margin-bottom: 5px;
+  padding: 0 13px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  background: #f5f8ff;
+  color: var(--primary);
+}
+
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.notification-count {
+  margin-left: auto;
+  min-width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Sidebar bottom */
+
+.sidebar-bottom {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.logout-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #667085;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.logout-btn:hover {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+}
+
+/* =====================================================
+   TOPBAR
+===================================================== */
+
+.topbar {
+  height: var(--topbar-height);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-search {
+  width: 380px;
+  height: 42px;
+  background: #f8fafc;
+  border: 1px solid #edf0f4;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+}
+
+.topbar-search span {
+  font-size: 16px;
+  opacity: 0.55;
+}
+
+.topbar-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.topbar-search input::placeholder {
+  color: #98a2b3;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.notification-btn {
+  position: relative;
+  border: 0;
+  background: transparent;
+  font-size: 19px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+
+.notification-btn:hover {
+  background: #f5f7fb;
+}
+
+.notification-btn span {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--danger);
+  color: white;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--border);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.user-menu strong {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.user-menu div:nth-child(2) span {
+  display: block;
+  color: var(--text-light);
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.user-menu > span {
+  color: #98a2b3;
+  font-size: 15px;
+  margin-left: 3px;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+/* =====================================================
+   PAGE CONTENT
+===================================================== */
+
+.page-content {
+  padding: 30px;
+  max-width: 1600px;
+  margin: auto;
+}
+
+/* =====================================================
+   WELCOME SECTION
+===================================================== */
+
+.welcome-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.welcome-small {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 7px;
+}
+
+.welcome-section h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.welcome-description {
+  color: var(--text-light);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.add-medicine-btn {
+  border: 0;
+  background: var(--primary);
+  color: white;
+  padding: 11px 17px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+  transition: 0.2s;
+}
+
+.add-medicine-btn:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.add-medicine-btn span {
+  font-size: 17px;
+}
+
+/* =====================================================
+   STATISTICS
+===================================================== */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 19px;
+  box-shadow: var(--shadow-sm);
+  transition: 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-icon {
+  width: 39px;
+  height: 39px;
+  background: var(--primary-light);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+
+.stat-arrow {
+  color: #98a2b3;
+  font-size: 17px;
+}
+
+.stat-title {
+  color: var(--text-light);
+  font-size: 11px;
+  margin-top: 14px;
+}
+
+.stat-card h2 {
+  font-size: 25px;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.stat-change,
+.stat-warning {
+  font-size: 10px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.stat-change {
+  color: var(--success);
+}
+
+.stat-warning {
+  color: var(--danger);
+}
+
+/* =====================================================
+   DASHBOARD CARDS
+===================================================== */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 0.8fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.dashboard-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 19px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.card-header h2 {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.card-header p {
+  color: var(--text-light);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.view-btn {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.view-btn:hover {
+  color: var(--primary-dark);
+}
+
+/* =====================================================
+   INVENTORY TABLE
+===================================================== */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th {
+  background: #fafbfc;
+  color: #98a2b3;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: left;
+  padding: 11px 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+td {
+  padding: 13px 18px;
+  border-top: 1px solid #f0f2f5;
+  color: #475467;
+  font-size: 10px;
+}
+
+.medicine-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.medicine-icon {
+  width: 32px;
+  height: 32px;
+  background: #eff6ff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.medicine-name strong {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.medicine-name small {
+  display: block;
+  color: #98a2b3;
+  margin-top: 3px;
+  font-size: 9px;
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.status-badge.available {
+  color: var(--success);
+  background: var(--success-light);
+}
+
+.status-badge.low {
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+/* =====================================================
+   ALERTS
+===================================================== */
+
+.alert-list {
+  padding: 7px 18px 16px;
+}
+
+.alert-item {
+  padding: 13px 0;
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.alert-item:last-child {
+  border-bottom: 0;
+}
+
+.alert-icon {
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.alert-item.danger .alert-icon {
+  background: var(--danger-light);
+}
+
+.alert-item.warning .alert-icon {
+  background: var(--warning-light);
+}
+
+.alert-item.info .alert-icon {
+  background: var(--primary-light);
+}
+
+.alert-item strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.alert-item p {
+  color: var(--text-light);
+  font-size: 9px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+/* =====================================================
+   TRANSFER SECTION
+===================================================== */
+
+.transfer-card {
+  margin-bottom: 20px;
+}
+
+.transfer-list {
+  padding: 5px 20px 12px;
+}
+
+.transfer-row {
+  min-height: 63px;
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr 100px;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.transfer-row:last-child {
+  border-bottom: 0;
+}
+
+.transfer-medicine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transfer-icon {
+  width: 34px;
+  height: 34px;
+  background: #f5f3ff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.transfer-medicine strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.transfer-medicine small {
+  display: block;
+  color: var(--text-light);
+  font-size: 9px;
+  margin-top: 3px;
+}
+
+.hospital-route {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #667085;
+  font-size: 10px;
+}
+
+.route-arrow {
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.transfer-status {
+  justify-self: end;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.transfer-status.pending {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+
+.transfer-status.approved {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+/* =====================================================
+   PLACEHOLDER PAGES
+===================================================== */
+
+.page-placeholder {
+  min-height: 500px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.placeholder-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 18px;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.page-placeholder h2 {
+  font-size: 23px;
+  color: var(--text);
+}
+
+.page-placeholder p {
+  max-width: 500px;
+  color: var(--text-light);
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1200px) {
+  :root {
+    --sidebar-width: 230px;
+  }
+
+  .page-content {
+    padding: 24px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-search {
+    width: 300px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sidebar-width: 0px;
+  }
+
+  .sidebar {
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .mobile-menu {
+    display: block;
+    font-size: 21px;
+    margin-right: 15px;
+  }
+
+  .topbar {
+    padding: 0 20px;
+  }
+
+  .topbar-search {
+    width: 280px;
+  }
+
+  .user-menu > div:nth-child(2),
+  .user-menu > span {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .topbar-search {
+    display: none;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+
+  .welcome-section {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .welcome-section h1 {
+    font-size: 22px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-card h2 {
+    font-size: 21px;
+  }
+
+  .card-header {
+    padding: 16px;
+  }
+
+  .transfer-row {
+    grid-template-columns: 1fr;
+    padding: 13px 0;
+    gap: 8px;
+  }
+
+  .transfer-status {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 450px) {
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .page-content {
+    padding: 14px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .notification-btn {
+    margin-right: 2px;
+  }
+
+  .welcome-section h1 {
+    font-size: 20px;
+  }
+
+  .add-medicine-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
