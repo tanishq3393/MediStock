@@ -1,475 +1,784 @@
 import React, { useState } from "react";
 import "./App.css";
 
-function App() {
-  const [activePage, setActivePage] = useState("Dashboard");
+// Admin pages that already exist in your project
+import Hospitals from "./pages/Hospitals";
+import Requirements from "./pages/Requirements";
+import Transfers from "./pages/Transfers";
+import Alerts from "./pages/Alerts";
+import Reports from "./pages/Reports";
+import SearchMedicines from "./pages/SearchMedicines";
+import Profile from "./pages/Profile";
 
-  const menuItems = [
-    { name: "Dashboard", icon: "📊" },
-    { name: "Inventory", icon: "💊" },
-    { name: "Search Medicines", icon: "🔍" },
-    { name: "Orders", icon: "📦" },
-    { name: "Transfer Requests", icon: "🔄" },
-    { name: "Alerts", icon: "🔔" },
-  ];
+// Hospital verification page
+import HospitalVerification from "./pages/HospitalVerification";
 
-  const stats = [
+// Hospital portal pages
+import HospitalLogin from "./pages/hospital/HospitalLogin";
+import HospitalRegister from "./pages/hospital/HospitalRegister";
+import HospitalDashboard from "./pages/hospital/HospitalDashboard";
+
+// Existing pages
+import Orders from "./pages/Orders";
+
+
+
+
+/* =========================================================
+   ADMIN DASHBOARD
+   ========================================================= */
+
+function AdminDashboard({ setActivePage }) {
+  const cards = [
     {
-      title: "Total Medicines",
-      value: "1,248",
-      change: "+12%",
+      icon: "🏥",
+      title: "Registered Hospitals",
+      value: "24",
+      text: "Hospitals connected to MediStock",
+      page: "Hospitals",
+    },
+    {
       icon: "💊",
+      title: "Medicine Inventory",
+      value: "12,450",
+      text: "Medicine units across hospitals",
+      page: "Search Medicines",
     },
     {
-      title: "Low Stock",
-      value: "18",
-      change: "Needs Attention",
-      icon: "⚠️",
+      icon: "✅",
+      title: "Hospital Verification",
+      value: "7",
+      text: "Hospitals awaiting verification",
+      page: "Hospital Verification",
     },
     {
-      title: "Expiring Soon",
-      value: "27",
-      change: "Next 30 Days",
-      icon: "⏳",
-    },
-    {
-      title: "Transfer Requests",
-      value: "14",
-      change: "5 Pending",
       icon: "🔄",
+      title: "Active Transfers",
+      value: "18",
+      text: "Medicine transfers in progress",
+      page: "Transfers",
     },
   ];
-
-  const medicines = [
-    {
-      name: "Paracetamol 500mg",
-      category: "Tablet",
-      stock: 520,
-      required: 300,
-      expiry: "18 Dec 2026",
-      status: "Available",
-    },
-    {
-      name: "Amoxicillin 250mg",
-      category: "Capsule",
-      stock: 85,
-      required: 150,
-      expiry: "25 Aug 2026",
-      status: "Low Stock",
-    },
-    {
-      name: "Insulin Injection",
-      category: "Injection",
-      stock: 42,
-      required: 80,
-      expiry: "10 Sep 2026",
-      status: "Low Stock",
-    },
-    {
-      name: "Azithromycin 500mg",
-      category: "Tablet",
-      stock: 210,
-      required: 150,
-      expiry: "05 Jan 2027",
-      status: "Available",
-    },
-  ];
-
-  const recentTransfers = [
-    {
-      medicine: "Paracetamol 500mg",
-      from: "City Hospital",
-      to: "District Hospital",
-      quantity: "100 Units",
-      status: "Pending",
-    },
-    {
-      medicine: "Amoxicillin 250mg",
-      from: "Central Hospital",
-      to: "City Hospital",
-      quantity: "75 Units",
-      status: "Approved",
-    },
-    {
-      medicine: "Insulin Injection",
-      from: "Metro Hospital",
-      to: "District Hospital",
-      quantity: "30 Units",
-      status: "Pending",
-    },
-  ];
-
-  const renderPageContent = () => {
-    switch (activePage) {
-      case "Inventory":
-        return (
-          <div className="page-placeholder">
-            <div className="placeholder-icon">💊</div>
-            <h2>Medicine Inventory</h2>
-            <p>
-              Manage medicine stock, quantities, expiry dates and requirements.
-            </p>
-          </div>
-        );
-
-      case "Search Medicines":
-        return (
-          <div className="page-placeholder">
-            <div className="placeholder-icon">🔍</div>
-            <h2>Search Medicines</h2>
-            <p>
-              Search, filter and sort medicines available across hospitals.
-            </p>
-          </div>
-        );
-
-      case "Orders":
-        return (
-          <div className="page-placeholder">
-            <div className="placeholder-icon">📦</div>
-            <h2>Orders</h2>
-            <p>View and manage medicine orders.</p>
-          </div>
-        );
-
-      case "Transfer Requests":
-        return (
-          <div className="page-placeholder">
-            <div className="placeholder-icon">🔄</div>
-            <h2>Transfer Requests</h2>
-            <p>
-              Manage medicine transfers between hospitals and view smart
-              transfer recommendations.
-            </p>
-          </div>
-        );
-
-      case "Alerts":
-        return (
-          <div className="page-placeholder">
-            <div className="placeholder-icon">🔔</div>
-            <h2>Medicine Alerts</h2>
-            <p>
-              Monitor low-stock medicines and medicines approaching expiry.
-            </p>
-          </div>
-        );
-
-      default:
-        return (
-          <>
-            {/* Welcome section */}
-            <section className="welcome-section">
-              <div>
-                <p className="welcome-small">GOOD AFTERNOON 👋</p>
-                <h1>Hospital Dashboard</h1>
-                <p className="welcome-description">
-                  Monitor your medicine inventory and prevent shortages &
-                  wastage.
-                </p>
-              </div>
-
-              <button
-                className="add-medicine-btn"
-                onClick={() => setActivePage("Inventory")}
-              >
-                <span>＋</span>
-                Add Medicine
-              </button>
-            </section>
-
-            {/* Statistics */}
-            <section className="stats-grid">
-              {stats.map((stat) => (
-                <div className="stat-card" key={stat.title}>
-                  <div className="stat-top">
-                    <div className="stat-icon">{stat.icon}</div>
-                    <span className="stat-arrow">↗</span>
-                  </div>
-
-                  <p className="stat-title">{stat.title}</p>
-                  <h2>{stat.value}</h2>
-                  <p
-                    className={
-                      stat.title === "Low Stock"
-                        ? "stat-warning"
-                        : "stat-change"
-                    }
-                  >
-                    {stat.change}
-                  </p>
-                </div>
-              ))}
-            </section>
-
-            {/* Main dashboard grid */}
-            <section className="dashboard-grid">
-              {/* Inventory */}
-              <div className="dashboard-card inventory-card">
-                <div className="card-header">
-                  <div>
-                    <h2>Medicine Inventory</h2>
-                    <p>Current stock overview</p>
-                  </div>
-
-                  <button
-                    className="view-btn"
-                    onClick={() => setActivePage("Inventory")}
-                  >
-                    View All →
-                  </button>
-                </div>
-
-                <div className="table-container">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Medicine</th>
-                        <th>Stock</th>
-                        <th>Required</th>
-                        <th>Expiry</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {medicines.map((medicine) => (
-                        <tr key={medicine.name}>
-                          <td>
-                            <div className="medicine-name">
-                              <span className="medicine-icon">💊</span>
-                              <div>
-                                <strong>{medicine.name}</strong>
-                                <small>{medicine.category}</small>
-                              </div>
-                            </div>
-                          </td>
-
-                          <td>{medicine.stock}</td>
-                          <td>{medicine.required}</td>
-                          <td>{medicine.expiry}</td>
-
-                          <td>
-                            <span
-                              className={
-                                medicine.status === "Low Stock"
-                                  ? "status-badge low"
-                                  : "status-badge available"
-                              }
-                            >
-                              {medicine.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Alerts */}
-              <div className="dashboard-card alerts-card">
-                <div className="card-header">
-                  <div>
-                    <h2>Important Alerts</h2>
-                    <p>Requires your attention</p>
-                  </div>
-
-                  <button
-                    className="view-btn"
-                    onClick={() => setActivePage("Alerts")}
-                  >
-                    View All
-                  </button>
-                </div>
-
-                <div className="alert-list">
-                  <div className="alert-item danger">
-                    <div className="alert-icon">🔴</div>
-                    <div>
-                      <strong>Low Stock</strong>
-                      <p>Amoxicillin 250mg is below required quantity.</p>
-                    </div>
-                  </div>
-
-                  <div className="alert-item warning">
-                    <div className="alert-icon">⚠️</div>
-                    <div>
-                      <strong>Expiring Soon</strong>
-                      <p>7 medicines expire within 30 days.</p>
-                    </div>
-                  </div>
-
-                  <div className="alert-item info">
-                    <div className="alert-icon">💡</div>
-                    <div>
-                      <strong>Transfer Suggested</strong>
-                      <p>
-                        Excess Paracetamol can be transferred to another
-                        hospital.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Transfer section */}
-            <section className="dashboard-card transfer-card">
-              <div className="card-header">
-                <div>
-                  <h2>Recent Transfer Requests</h2>
-                  <p>Medicine movement between hospitals</p>
-                </div>
-
-                <button
-                  className="view-btn"
-                  onClick={() => setActivePage("Transfer Requests")}
-                >
-                  Manage Transfers →
-                </button>
-              </div>
-
-              <div className="transfer-list">
-                {recentTransfers.map((transfer, index) => (
-                  <div className="transfer-row" key={index}>
-                    <div className="transfer-medicine">
-                      <span className="transfer-icon">💊</span>
-                      <div>
-                        <strong>{transfer.medicine}</strong>
-                        <small>{transfer.quantity}</small>
-                      </div>
-                    </div>
-
-                    <div className="hospital-route">
-                      <span>{transfer.from}</span>
-                      <span className="route-arrow">→</span>
-                      <span>{transfer.to}</span>
-                    </div>
-
-                    <span
-                      className={
-                        transfer.status === "Approved"
-                          ? "transfer-status approved"
-                          : "transfer-status pending"
-                      }
-                    >
-                      {transfer.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </>
-        );
-    }
-  };
 
   return (
-    <div className="app">
-      {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="logo-section">
-          <div className="logo-icon">⚕</div>
+    <div className="admin-dashboard-page">
 
-          <div>
-            <h2>MediSupply</h2>
-            <span>SIH1627</span>
-          </div>
+      <div className="page-header">
+        <div>
+          <span className="page-eyebrow">ADMIN PORTAL</span>
+
+          <h1>Dashboard</h1>
+
+          <p>
+            Monitor hospitals, medicine inventory, transfers and
+            MediStock activity.
+          </p>
         </div>
+      </div>
 
-        <div className="hospital-profile">
-          <div className="hospital-avatar">CH</div>
 
-          <div>
-            <strong>City Hospital</strong>
-            <span>Hospital Admin</span>
-          </div>
+      {/* STAT CARDS */}
 
-          <span className="online-dot"></span>
-        </div>
+      <div className="dashboard-stats">
 
-        <nav className="sidebar-nav">
-          <p className="nav-title">MAIN MENU</p>
-
-          {menuItems.map((item) => (
-            <button
-              key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.name)}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              <span>{item.name}</span>
-
-              {item.name === "Alerts" && (
-                <span className="notification-count">5</span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
+        {cards.map((card) => (
           <button
-            className="nav-item"
-            onClick={() => setActivePage("Profile")}
+            key={card.title}
+            className="dashboard-stat-card"
+            onClick={() => setActivePage(card.page)}
           >
-            <span className="nav-icon">⚙️</span>
-            <span>Settings</span>
+            <div className="stat-icon">
+              {card.icon}
+            </div>
+
+            <div className="stat-content">
+              <span className="stat-title">
+                {card.title}
+              </span>
+
+              <strong className="stat-value">
+                {card.value}
+              </strong>
+
+              <span className="stat-description">
+                {card.text}
+              </span>
+            </div>
+          </button>
+        ))}
+
+      </div>
+
+
+      {/* QUICK ACTIONS */}
+
+      <section className="dashboard-section">
+
+        <div className="section-heading">
+          <div>
+            <h2>Admin Monitoring</h2>
+
+            <p>
+              Review and manage the MediStock network.
+            </p>
+          </div>
+        </div>
+
+
+        <div className="quick-actions">
+
+          <button
+            onClick={() => setActivePage("Hospitals")}
+            className="quick-action-card"
+          >
+            <span className="quick-icon">🏥</span>
+
+            <strong>Manage Hospitals</strong>
+
+            <span>
+              View all registered hospitals.
+            </span>
+
+            <small>Open →</small>
           </button>
 
+
           <button
-            className="logout-btn"
-            onClick={() => alert("Logout functionality will be connected later.")}
+            onClick={() => setActivePage("Hospital Verification")}
+            className="quick-action-card verification-card"
           >
-            <span>↪</span>
-            Logout
+            <span className="quick-icon">✅</span>
+
+            <strong>Hospital Verification</strong>
+
+            <span>
+              Verify hospitals and review submitted documents.
+            </span>
+
+            <small>Review →</small>
           </button>
+
+
+          <button
+            onClick={() => setActivePage("Search Medicines")}
+            className="quick-action-card"
+          >
+            <span className="quick-icon">🔎</span>
+
+            <strong>Monitor Inventory</strong>
+
+            <span>
+              Search medicine availability across hospitals.
+            </span>
+
+            <small>Open →</small>
+          </button>
+
+
+          <button
+            onClick={() => setActivePage("Transfers")}
+            className="quick-action-card"
+          >
+            <span className="quick-icon">🚚</span>
+
+            <strong>Track Transfers</strong>
+
+            <span>
+              Monitor medicine movement between hospitals.
+            </span>
+
+            <small>Track →</small>
+          </button>
+
         </div>
-      </aside>
 
-      {/* Main content */}
-      <main className="main-content">
-        {/* Topbar */}
-        <header className="topbar">
-          <div className="mobile-menu">☰</div>
+      </section>
 
-          <div className="topbar-search">
-            <span>🔍</span>
-            <input
-              type="text"
-              placeholder="Search medicines, hospitals..."
-            />
+
+      {/* SYSTEM OVERVIEW */}
+
+      <section className="dashboard-section">
+
+        <div className="section-heading">
+          <div>
+            <h2>System Overview</h2>
+
+            <p>
+              Current MediStock network activity.
+            </p>
           </div>
+        </div>
 
-          <div className="topbar-right">
-            <button
-              className="notification-btn"
-              onClick={() => setActivePage("Alerts")}
-            >
-              🔔
-              <span>5</span>
-            </button>
 
-            <div className="topbar-divider"></div>
+        <div className="overview-grid">
 
-            <div className="user-menu">
-              <div className="user-avatar">RA</div>
-              <div>
-                <strong>Rahul Admin</strong>
-                <span>Hospital Administrator</span>
-              </div>
-              <span>⌄</span>
+          <div className="overview-item">
+            <span>🏥</span>
+
+            <div>
+              <strong>24 Hospitals</strong>
+              <p>Registered on MediStock</p>
             </div>
           </div>
-        </header>
 
-        {/* Page */}
-        <div className="page-content">{renderPageContent()}</div>
-      </main>
+
+          <div className="overview-item">
+            <span>💊</span>
+
+            <div>
+              <strong>12,450 Units</strong>
+              <p>Medicine inventory</p>
+            </div>
+          </div>
+
+
+          <div className="overview-item">
+            <span>🚚</span>
+
+            <div>
+              <strong>18 Transfers</strong>
+              <p>Currently being tracked</p>
+            </div>
+          </div>
+
+
+          <div className="overview-item">
+            <span>⚠️</span>
+
+            <div>
+              <strong>9 Alerts</strong>
+              <p>Require attention</p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
     </div>
   );
 }
 
-export default App;
+
+/* =========================================================
+   ADMIN PORTAL LAYOUT
+   ========================================================= */
+
+function AdminPortal({ setPortal }) {
+
+  const [activePage, setActivePage] = useState("Dashboard");
+
+
+  const menuItems = [
+    ["Dashboard", "📊"],
+    ["Hospitals", "🏥"],
+    ["Hospital Verification", "✅"],
+    ["Requirements", "📋"],
+    ["Transfers", "🔄"],
+    ["Alerts", "🔔"],
+    ["Reports", "📈"],
+    ["Search Medicines", "🔎"],
+  ];
+
+
+  const renderPage = () => {
+
+    switch (activePage) {
+
+      case "Dashboard":
+        return (
+          <AdminDashboard
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Hospitals":
+        return (
+          <Hospitals
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Hospital Verification":
+        return (
+          <HospitalVerification
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Requirements":
+        return (
+          <Requirements
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Transfers":
+        return (
+          <Transfers
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Alerts":
+        return (
+          <Alerts
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Reports":
+        return (
+          <Reports
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Search Medicines":
+        return (
+          <SearchMedicines
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Profile":
+        return (
+          <Profile
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      case "Orders":
+        return (
+          <Orders
+            setActivePage={setActivePage}
+          />
+        );
+
+
+      default:
+        return (
+          <AdminDashboard
+            setActivePage={setActivePage}
+          />
+        );
+    }
+  };
+
+
+  return (
+    <div className="admin-layout">
+
+      {/* SIDEBAR */}
+
+      <aside className="admin-sidebar">
+
+        <div className="sidebar-brand">
+
+          <div className="brand-logo">
+            💊
+          </div>
+
+          <div>
+            <strong>MediStock</strong>
+
+            <span>
+              Medicine Supply Network
+            </span>
+          </div>
+
+        </div>
+
+
+        <div className="sidebar-section-title">
+          MAIN MENU
+        </div>
+
+
+        <nav className="sidebar-nav">
+
+          {menuItems.map(([name, icon]) => (
+
+            <button
+              key={name}
+              className={
+                activePage === name
+                  ? "sidebar-item active"
+                  : "sidebar-item"
+              }
+              onClick={() => setActivePage(name)}
+            >
+
+              <span className="sidebar-icon">
+                {icon}
+              </span>
+
+              <span>
+                {name}
+              </span>
+
+            </button>
+
+          ))}
+
+        </nav>
+
+
+        <div className="sidebar-section-title account-title">
+          ACCOUNT
+        </div>
+
+
+        <button
+          className={
+            activePage === "Profile"
+              ? "sidebar-item active"
+              : "sidebar-item"
+          }
+          onClick={() => setActivePage("Profile")}
+        >
+          <span className="sidebar-icon">
+            👤
+          </span>
+
+          <span>
+            Profile
+          </span>
+        </button>
+
+
+        <div className="sidebar-bottom">
+
+          <button
+            className="switch-portal-button"
+            onClick={() => setPortal("selection")}
+          >
+            ⇄ Switch Portal
+          </button>
+
+        </div>
+
+      </aside>
+
+
+      {/* MAIN */}
+
+      <main className="admin-main">
+
+        <header className="admin-topbar">
+
+          <div>
+            <span className="breadcrumb">
+              MediStock
+            </span>
+
+            <span className="breadcrumb-separator">
+              /
+            </span>
+
+            <strong>
+              {activePage}
+            </strong>
+          </div>
+
+
+          <div className="admin-user">
+
+            <div className="notification-icon">
+              🔔
+            </div>
+
+            <div className="user-avatar">
+              A
+            </div>
+
+            <div className="user-info">
+
+              <strong>
+                Admin User
+              </strong>
+
+              <span>
+                System Administrator
+              </span>
+
+            </div>
+
+          </div>
+
+        </header>
+
+
+        <div className="admin-content">
+          {renderPage()}
+        </div>
+
+      </main>
+
+    </div>
+  );
+}
+
+
+/* =========================================================
+   PORTAL SELECTION
+   ========================================================= */
+
+function PortalSelection({ setPortal }) {
+  return (
+    <div className="portal-choice-page">
+      <div className="portal-choice-container">
+
+        {/* Logo */}
+        <div className="portal-logo">
+          💊
+        </div>
+
+        {/* Heading */}
+        <h1>Welcome to MediStock</h1>
+
+        <p className="portal-subtitle">
+          Medicine Supply Network
+        </p>
+
+        <p className="portal-description">
+          Choose how you want to access the platform
+        </p>
+
+        {/* Portal Options */}
+        <div className="portal-options">
+
+          {/* ADMIN PORTAL */}
+          <button
+            type="button"
+            className="portal-card admin-portal-card"
+            onClick={() => setPortal("admin")}
+          >
+            <div className="portal-card-icon">
+              🧑‍💼
+            </div>
+
+            <span className="portal-card-label">
+              ADMIN PORTAL
+            </span>
+
+            <h2>
+              I am an Admin
+            </h2>
+
+            <p>
+              Monitor hospitals, medicine inventory, transfers,
+              alerts and the MediStock network.
+            </p>
+
+            <div className="portal-card-link">
+              <span>
+                Enter Admin Dashboard
+              </span>
+
+              <span>
+                →
+              </span>
+            </div>
+          </button>
+
+          {/* HOSPITAL PORTAL */}
+          <button
+            type="button"
+            className="portal-card hospital-portal-card"
+            onClick={() => setPortal("hospital")}
+          >
+            <div className="portal-card-icon">
+              🏥
+            </div>
+
+            <span className="portal-card-label hospital-label">
+              HOSPITAL PORTAL
+            </span>
+
+            <h2>
+              I am a Hospital
+            </h2>
+
+            <p>
+              Login to your hospital account or register your
+              hospital with the required documents.
+            </p>
+
+            <div className="portal-card-link hospital-link">
+              <span>
+                Enter Hospital Portal
+              </span>
+
+              <span>
+                →
+              </span>
+            </div>
+          </button>
+
+        </div>
+
+        {/* Footer */}
+        <p className="portal-footer">
+          Secure medicine supply management for connected healthcare
+          institutions.
+        </p>
+
+      </div>
+    </div>
+  );
+}
+
+
+/* =========================================================
+   MAIN APP
+   ========================================================= */
+
+export default function App() {
+
+  const [portal, setPortal] = useState("selection");
+
+
+  /* FIRST SCREEN */
+
+  if (portal === "selection") {
+
+    return (
+      <PortalSelection
+        setPortal={setPortal}
+      />
+    );
+
+  }
+
+
+  /* ADMIN PORTAL */
+
+  if (portal === "admin") {
+
+    return (
+      <AdminPortal
+        setPortal={setPortal}
+      />
+    );
+
+  }
+
+
+  /* HOSPITAL LOGIN */
+
+  if (portal === "hospital-login") {
+
+    return (
+      <HospitalLogin
+        setActivePage={(page) => {
+
+          if (
+            page === "HospitalRegister" ||
+            page === "register"
+          ) {
+            setPortal("hospital-register");
+          }
+
+          else if (
+            page === "HospitalDashboard" ||
+            page === "dashboard"
+          ) {
+            setPortal("hospital-dashboard");
+          }
+
+          else if (
+            page === "selection" ||
+            page === "portal-selection"
+          ) {
+            setPortal("selection");
+          }
+
+        }}
+      />
+    );
+
+  }
+
+
+  /* HOSPITAL REGISTER */
+
+  if (portal === "hospital-register") {
+
+    return (
+      <HospitalRegister
+        setActivePage={(page) => {
+
+          if (
+            page === "HospitalLogin" ||
+            page === "login"
+          ) {
+            setPortal("hospital-login");
+          }
+
+          else if (
+            page === "HospitalDashboard" ||
+            page === "dashboard"
+          ) {
+            setPortal("hospital-dashboard");
+          }
+
+          else if (
+            page === "selection" ||
+            page === "portal-selection"
+          ) {
+            setPortal("selection");
+          }
+
+        }}
+      />
+    );
+
+  }
+
+
+  /* HOSPITAL DASHBOARD */
+
+  if (portal === "hospital-dashboard") {
+
+    return (
+      <HospitalDashboard
+        setPortal={setPortal}
+        setActivePage={(page) => {
+
+          if (
+            page === "selection" ||
+            page === "portal-selection"
+          ) {
+            setPortal("selection");
+          }
+
+          else if (
+            page === "login" ||
+            page === "HospitalLogin"
+          ) {
+            setPortal("hospital-login");
+          }
+
+        }}
+      />
+    );
+
+  }
+
+
+  return (
+    <PortalSelection
+      setPortal={setPortal}
+    />
+  );
+}

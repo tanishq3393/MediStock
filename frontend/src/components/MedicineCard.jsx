@@ -1,52 +1,61 @@
-import React from "react";
+  import React from "react";
 
 function MedicineCard({
   medicine,
-  onAddToCart,
-  onViewDetails,
+  onView,
+  onTransfer,
 }) {
-  const {
-    name,
-    category,
-    stock,
-    required,
-    expiry,
-    price,
-    hospital,
-  } = medicine;
+  const stock = medicine.stock ?? 0;
+  const minimumStock =
+    medicine.minimumStock ?? 0;
 
-  const isLowStock = stock < required;
+  const isLowStock =
+    stock <= minimumStock;
+
+  const isExpiringSoon =
+    medicine.expiry &&
+    new Date(medicine.expiry) -
+      new Date() <=
+      30 * 24 * 60 * 60 * 1000;
 
   return (
     <div className="medicine-card">
-      {/* Medicine Icon */}
+      {/* Top */}
       <div className="medicine-card-top">
-        <div className="medicine-large-icon">
+        <div className="medicine-icon">
           💊
         </div>
 
-        <span
-          className={
-            isLowStock
-              ? "status-badge low"
-              : "status-badge available"
-          }
-        >
-          {isLowStock ? "Low Stock" : "Available"}
-        </span>
+        <div className="medicine-card-badges">
+          {isLowStock && (
+            <span className="medicine-badge danger">
+              Low Stock
+            </span>
+          )}
+
+          {isExpiringSoon && (
+            <span className="medicine-badge warning">
+              Expiring Soon
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Medicine Information */}
-      <div className="medicine-card-info">
+      <div className="medicine-card-content">
+        <h3>
+          {medicine.name ||
+            "Unknown Medicine"}
+        </h3>
+
         <p className="medicine-category">
-          {category}
+          {medicine.category ||
+            "Medicine"}
         </p>
 
-        <h3>{name}</h3>
-
-        {hospital && (
-          <p className="medicine-hospital">
-            🏥 {hospital}
+        {medicine.batchNumber && (
+          <p className="medicine-batch">
+            Batch: {medicine.batchNumber}
           </p>
         )}
       </div>
@@ -54,49 +63,64 @@ function MedicineCard({
       {/* Stock Information */}
       <div className="medicine-stock-info">
         <div>
-          <span>Stock</span>
-          <strong>{stock}</strong>
+          <span>Current Stock</span>
+
+          <strong
+            className={
+              isLowStock
+                ? "stock-danger"
+                : "stock-normal"
+            }
+          >
+            {stock} units
+          </strong>
         </div>
 
         <div>
-          <span>Required</span>
-          <strong>{required}</strong>
-        </div>
+          <span>Minimum</span>
 
-        {expiry && (
-          <div>
-            <span>Expiry</span>
-            <strong>{expiry}</strong>
-          </div>
-        )}
+          <strong>
+            {minimumStock} units
+          </strong>
+        </div>
       </div>
 
-      {/* Price */}
-      {price !== undefined && (
-        <div className="medicine-price">
-          <span>Price</span>
-          <strong>₹{price}</strong>
+      {/* Expiry */}
+      {medicine.expiry && (
+        <div className="medicine-expiry">
+          <span>Expiry Date</span>
+
+          <strong
+            className={
+              isExpiringSoon
+                ? "expiry-warning"
+                : ""
+            }
+          >
+            {medicine.expiry}
+          </strong>
         </div>
       )}
 
       {/* Actions */}
       <div className="medicine-card-actions">
         <button
-          className="medicine-details-btn"
-          onClick={() => onViewDetails?.(medicine)}
+          className="view-btn"
+          onClick={() =>
+            onView?.(medicine)
+          }
         >
           View Details
         </button>
 
-        {onAddToCart && (
-          <button
-            className="medicine-cart-btn"
-            onClick={() => onAddToCart(medicine)}
-            disabled={stock <= 0}
-          >
-            {stock <= 0 ? "Out of Stock" : "Add to Cart"}
-          </button>
-        )}
+        <button
+          className="add-medicine-btn"
+          onClick={() =>
+            onTransfer?.(medicine)
+          }
+        >
+          🔄 Transfer
+        </button>
       </div>
     </div>
   );

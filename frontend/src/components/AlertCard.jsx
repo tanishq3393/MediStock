@@ -1,97 +1,143 @@
 import React from "react";
 
-function AlertCard({ alert, onAction }) {
-  const getAlertStyle = () => {
+function AlertCard({
+  alert,
+  onRead,
+  onAction,
+  onDismiss,
+}) {
+  const getIcon = () => {
     switch (alert.type) {
       case "low-stock":
-        return {
-          icon: "🔴",
-          className: "danger",
-          title: "Low Stock",
-        };
+        return "🔴";
 
       case "expiry":
-        return {
-          icon: "⚠️",
-          className: "warning",
-          title: "Expiring Soon",
-        };
+        return "⚠️";
 
       case "expired":
-        return {
-          icon: "❌",
-          className: "danger",
-          title: "Expired Medicine",
-        };
+        return "❌";
 
       case "transfer":
-        return {
-          icon: "💡",
-          className: "info",
-          title: "Transfer Suggested",
-        };
+        return "💡";
 
       default:
-        return {
-          icon: "🔔",
-          className: "info",
-          title: "Notification",
-        };
+        return "🔔";
     }
   };
 
-  const style = getAlertStyle();
+  const getClass = () => {
+    switch (alert.type) {
+      case "low-stock":
+        return "alert-low-stock";
+
+      case "expiry":
+        return "alert-expiry";
+
+      case "expired":
+        return "alert-expired";
+
+      case "transfer":
+        return "alert-transfer";
+
+      default:
+        return "alert-default";
+    }
+  };
 
   return (
-    <div className={`alert-card ${style.className}`}>
+    <div
+      className={`alert-card ${getClass()} ${
+        !alert.read ? "alert-unread" : ""
+      }`}
+    >
       <div className="alert-card-icon">
-        {style.icon}
+        {getIcon()}
       </div>
 
       <div className="alert-card-content">
         <div className="alert-card-header">
-          <h3>{alert.title || style.title}</h3>
+          <div>
+            <span className="alert-type-label">
+              {alert.type === "low-stock" &&
+                "Low Stock"}
 
-          {alert.date && (
-            <span className="alert-date">
-              {alert.date}
+              {alert.type === "expiry" &&
+                "Expiry Warning"}
+
+              {alert.type === "expired" &&
+                "Expired Medicine"}
+
+              {alert.type === "transfer" &&
+                "Transfer Suggestion"}
             </span>
-          )}
+
+            <h3>{alert.title}</h3>
+          </div>
+
+          <span className="alert-date">
+            {alert.date}
+          </span>
         </div>
 
         <p>{alert.message}</p>
 
-        {alert.medicine && (
-          <div className="alert-medicine">
-            <span>💊</span>
+        <div className="alert-card-details">
+          {alert.medicine && (
+            <span>
+              💊 {alert.medicine}
+            </span>
+          )}
 
-            <div>
-              <strong>{alert.medicine}</strong>
+          {alert.quantity && (
+            <span>
+              📦 {alert.quantity} units
+            </span>
+          )}
 
-              {alert.quantity !== undefined && (
-                <small>
-                  Quantity: {alert.quantity}
-                </small>
-              )}
-            </div>
-          </div>
-        )}
+          {alert.hospital && (
+            <span>
+              🏥 {alert.hospital}
+            </span>
+          )}
+        </div>
 
-        {alert.hospital && (
-          <p className="alert-hospital">
-            🏥 {alert.hospital}
-          </p>
-        )}
+        <div className="alert-card-actions">
+          {alert.action && (
+            <button
+              className="view-btn"
+              onClick={() =>
+                onAction?.(alert)
+              }
+            >
+              {alert.action} →
+            </button>
+          )}
 
-        {alert.action && (
+          {!alert.read && (
+            <button
+              className="mark-read-btn"
+              onClick={() =>
+                onRead?.(alert.id)
+              }
+            >
+              ✓ Mark as Read
+            </button>
+          )}
+
           <button
-            className="alert-action-btn"
-            onClick={() => onAction?.(alert)}
+            className="clear-alert-btn"
+            onClick={() =>
+              onDismiss?.(alert.id)
+            }
           >
-            {alert.action}
+            Dismiss
           </button>
-        )}
+        </div>
       </div>
+
+      {!alert.read && (
+        <span className="alert-unread-dot" />
+      )}
     </div>
   );
 }
