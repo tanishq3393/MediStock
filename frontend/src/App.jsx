@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./App.css";
 
 // Admin pages that already exist in your project
@@ -261,13 +261,307 @@ function AdminDashboard({ setActivePage }) {
 
 
 /* =========================================================
+   ADMIN LOGIN
+   ========================================================= */
+
+function AdminLogin({ onLogin, onBack, onRegister }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (!email || !password) {
+      alert("Please enter your email and password.");
+      return;
+    }
+
+    try {
+      const storedAdmins = JSON.parse(localStorage.getItem("medistock_admin_accounts") || "[]");
+      const matchedAdmin = storedAdmins.find(
+        (admin) =>
+          admin.email.toLowerCase() === email.trim().toLowerCase() &&
+          admin.password === password
+      );
+
+      if (!matchedAdmin) {
+        alert("No registered admin account found for this email. Please register first.");
+        return;
+      }
+
+      localStorage.setItem(
+        "medistock_admin_session",
+        JSON.stringify({
+          email: matchedAdmin.email,
+          name: matchedAdmin.name,
+          phone: matchedAdmin.phone || "",
+          role: matchedAdmin.department || "System Administrator",
+          department: matchedAdmin.department || "System Administrator",
+        })
+      );
+    } catch (error) {
+      alert("Unable to validate admin login right now.");
+      return;
+    }
+
+    onLogin?.();
+  };
+
+  return (
+    <div className="login-page" style={{ minHeight: "100vh" }}>
+      <div className="login-box">
+        <div className="login-mobile-logo">
+          <div className="login-logo">⚕</div>
+          <strong>MediStock</strong>
+        </div>
+
+        <div className="login-heading">
+          <h1>Admin Login</h1>
+          <p>Sign in to continue to the MediStock admin dashboard.</p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="admin-email">Email Address</label>
+            <div className="input-wrapper">
+              <span>✉️</span>
+              <input
+                id="admin-email"
+                type="email"
+                placeholder="admin@medistock.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-password">Password</label>
+            <div className="input-wrapper">
+              <span>🔒</span>
+              <input
+                id="admin-password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="login-submit-btn">
+            Login to Admin Portal
+            <span>→</span>
+          </button>
+        </form>
+
+        <div className="login-register-link" style={{ marginTop: "18px" }}>
+          <span>New admin?</span>
+          <button type="button" onClick={onRegister}>
+            Register here
+          </button>
+        </div>
+
+        <div className="login-back-link" style={{ marginTop: "18px" }}>
+          <button type="button" onClick={onBack}>
+            ← Back to Portal Selection
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminRegister({ onBackToLogin }) {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+    department: "",
+  });
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (!form.name || !form.email || !form.phone || !form.password || !form.department) {
+      alert("Please fill in all required fields.");
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    try {
+      const storedAdmins = JSON.parse(localStorage.getItem("medistock_admin_accounts") || "[]");
+      const emailExists = storedAdmins.some(
+        (admin) => admin.email.toLowerCase() === form.email.trim().toLowerCase()
+      );
+
+      if (emailExists) {
+        alert("An admin account already exists with this email.");
+        return;
+      }
+
+      const newAdmin = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        department: form.department.trim(),
+        password: form.password,
+      };
+
+      localStorage.setItem("medistock_admin_accounts", JSON.stringify([...storedAdmins, newAdmin]));
+    } catch (error) {
+      alert("Unable to save admin registration right now.");
+      return;
+    }
+
+    alert("Admin registration submitted successfully.");
+    onBackToLogin?.();
+  };
+
+  return (
+    <div className="login-page" style={{ minHeight: "100vh" }}>
+      <div className="login-box admin-register-box">
+        <div className="login-mobile-logo">
+          <div className="login-logo">⚕</div>
+          <strong>MediStock</strong>
+        </div>
+
+        <div className="login-heading">
+          <h1>Admin Registration</h1>
+          <p>Create a new admin account for the MediStock portal.</p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="admin-name">Full Name</label>
+            <div className="input-wrapper">
+              <span>👤</span>
+              <input
+                id="admin-name"
+                name="name"
+                type="text"
+                placeholder="Enter full name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-register-email">Email Address</label>
+            <div className="input-wrapper">
+              <span>✉️</span>
+              <input
+                id="admin-register-email"
+                name="email"
+                type="email"
+                placeholder="admin@medistock.com"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-phone">Phone Number</label>
+            <div className="input-wrapper">
+              <span>📞</span>
+              <input
+                id="admin-phone"
+                name="phone"
+                type="tel"
+                placeholder="Enter phone number"
+                value={form.phone}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-department">Department</label>
+            <div className="input-wrapper">
+              <span>🏢</span>
+              <input
+                id="admin-department"
+                name="department"
+                type="text"
+                placeholder="Operations / Procurement / Admin"
+                value={form.department}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-register-password">Password</label>
+            <div className="input-wrapper">
+              <span>🔒</span>
+              <input
+                id="admin-register-password"
+                name="password"
+                type="password"
+                placeholder="Create password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="admin-confirm-password">Confirm Password</label>
+            <div className="input-wrapper">
+              <span>🔐</span>
+              <input
+                id="admin-confirm-password"
+                name="confirmPassword"
+                type="password"
+                placeholder="Confirm password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="login-submit-btn">
+            Create Admin Account
+            <span>→</span>
+          </button>
+        </form>
+
+        <div className="login-back-link" style={{ marginTop: "18px" }}>
+          <button type="button" onClick={onBackToLogin}>
+            ← Back to Login
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
    ADMIN PORTAL LAYOUT
    ========================================================= */
 
-function AdminPortal({ setPortal }) {
-
-  const [activePage, setActivePage] = useState("Dashboard");
-
+function AdminPortal({ activePage, setActivePage, setPortal }) {
 
   const menuItems = [
     ["Dashboard", "📊"],
@@ -353,6 +647,14 @@ function AdminPortal({ setPortal }) {
         return (
           <Profile
             setActivePage={setActivePage}
+            onLogout={() => {
+              try {
+                localStorage.removeItem("medistock_admin_session");
+              } catch (error) {
+                // ignore storage issues
+              }
+              setPortal("admin-login");
+            }}
           />
         );
 
@@ -455,18 +757,6 @@ function AdminPortal({ setPortal }) {
           </span>
         </button>
 
-
-        <div className="sidebar-bottom">
-
-          <button
-            className="switch-portal-button"
-            onClick={() => setPortal("selection")}
-          >
-            ⇄ Switch Portal
-          </button>
-
-        </div>
-
       </aside>
 
 
@@ -561,7 +851,7 @@ function PortalSelection({ setPortal }) {
           <button
             type="button"
             className="portal-card admin-portal-card"
-            onClick={() => setPortal("admin")}
+            onClick={() => setPortal("admin-login")}
           >
             <div className="portal-card-icon">
               🧑‍💼
@@ -595,7 +885,7 @@ function PortalSelection({ setPortal }) {
           <button
             type="button"
             className="portal-card hospital-portal-card"
-            onClick={() => setPortal("hospital")}
+            onClick={() => setPortal("hospital-login")}
           >
             <div className="portal-card-icon">
               🏥
@@ -645,7 +935,261 @@ function PortalSelection({ setPortal }) {
 
 export default function App() {
 
-  const [portal, setPortal] = useState("selection");
+  const hospitalSessionActive = () => {
+    try {
+      return Boolean(window.localStorage.getItem("medistock_current_hospital"));
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const adminSessionActive = () => {
+    try {
+      return Boolean(window.localStorage.getItem("medistock_admin_session"));
+    } catch (error) {
+      return false;
+    }
+  };
+
+  const clearAdminSession = () => {
+    try {
+      window.localStorage.removeItem("medistock_admin_session");
+    } catch (error) {
+      // ignore storage issues
+    }
+  };
+
+  const normalizePortal = (value) => {
+    const normalized = String(value ?? "").trim().toLowerCase();
+
+    if (["selection", "portalselection", "portal-selection", "portalchoice", "portal-choice"].includes(normalized)) {
+      return "selection";
+    }
+
+    if (["admin"].includes(normalized)) {
+      return "admin";
+    }
+
+    if (["adminlogin", "admin-login"].includes(normalized)) {
+      return "admin-login";
+    }
+
+    if (["adminregister", "admin-register"].includes(normalized)) {
+      return "admin-register";
+    }
+
+    if (["hospitallogin", "hospital-login", "login", "hospital"].includes(normalized)) {
+      return "hospital-login";
+    }
+
+    if (["hospitalregister", "hospital-register", "register"].includes(normalized)) {
+      return "hospital-register";
+    }
+
+    if (["hospitaldashboard", "hospital-dashboard", "dashboard"].includes(normalized)) {
+      return "hospital-dashboard";
+    }
+
+    return "selection";
+  };
+
+  const normalizeAdminPage = (value) => {
+    const normalized = String(value ?? "").trim();
+
+    if (["Dashboard", "dashboard"].includes(normalized)) {
+      return "Dashboard";
+    }
+
+    if (["Hospitals", "hospitals"].includes(normalized)) {
+      return "Hospitals";
+    }
+
+    if (["Hospital Verification", "hospital verification", "hospital-verification"].includes(normalized)) {
+      return "Hospital Verification";
+    }
+
+    if (["Requirements", "requirements"].includes(normalized)) {
+      return "Requirements";
+    }
+
+    if (["Transfers", "transfers"].includes(normalized)) {
+      return "Transfers";
+    }
+
+    if (["Alerts", "alerts"].includes(normalized)) {
+      return "Alerts";
+    }
+
+    if (["Reports", "reports"].includes(normalized)) {
+      return "Reports";
+    }
+
+    if (["Search Medicines", "search medicines", "search-medicines"].includes(normalized)) {
+      return "Search Medicines";
+    }
+
+    if (["Profile", "profile"].includes(normalized)) {
+      return "Profile";
+    }
+
+    if (["Orders", "orders"].includes(normalized)) {
+      return "Orders";
+    }
+
+    return "Dashboard";
+  };
+
+  const updatePortalState = (nextPortal, nextPage = null, mode = "push") => {
+    const normalizedPortal = normalizePortal(nextPortal);
+    const normalizedPage = normalizedPortal === "admin" ? normalizeAdminPage(nextPage || "Dashboard") : null;
+
+    setPortal(normalizedPortal);
+
+    if (normalizedPortal === "admin" || normalizedPortal === "admin-login") {
+      setAdminPage(normalizedPortal === "admin" ? normalizedPage : "Dashboard");
+    } else {
+      setAdminPage("Dashboard");
+    }
+
+    const url = new URL(window.location.href);
+
+    if (normalizedPortal === "selection") {
+      url.searchParams.delete("portal");
+      url.searchParams.delete("page");
+    } else {
+      url.searchParams.set("portal", normalizedPortal);
+
+      if (normalizedPortal === "admin") {
+        if (normalizedPage && normalizedPage !== "Dashboard") {
+          url.searchParams.set("page", normalizedPage);
+        } else {
+          url.searchParams.delete("page");
+        }
+      } else {
+        url.searchParams.delete("page");
+      }
+    }
+
+    const targetUrl = `${window.location.pathname}${url.search}`;
+    const state = { portal: normalizedPortal, page: normalizedPage };
+
+    if (mode === "replace") {
+      window.history.replaceState(state, "", targetUrl);
+      return;
+    }
+
+    window.history.pushState(state, "", targetUrl);
+  };
+
+  const [portal, setPortal] = useState(() => {
+    if (typeof window === "undefined") {
+      return "selection";
+    }
+
+    const portalFromUrl = new URLSearchParams(window.location.search).get("portal");
+    const normalizedPortal = normalizePortal(portalFromUrl || "selection");
+
+    if (normalizedPortal === "admin" && !adminSessionActive()) {
+      return "admin-login";
+    }
+
+    return normalizedPortal;
+  });
+
+  const [adminPage, setAdminPage] = useState(() => {
+    if (typeof window === "undefined") {
+      return "Dashboard";
+    }
+
+    const pageFromUrl = new URLSearchParams(window.location.search).get("page");
+    return normalizeAdminPage(pageFromUrl || "Dashboard");
+  });
+
+  useEffect(() => {
+    const syncPortalFromUrl = () => {
+      const portalFromUrl = new URLSearchParams(window.location.search).get("portal");
+      const pageFromUrl = new URLSearchParams(window.location.search).get("page");
+      const normalizedPortal = normalizePortal(portalFromUrl || "selection");
+
+      if (
+        hospitalSessionActive() &&
+        (normalizedPortal === "selection" || normalizedPortal === "hospital-login")
+      ) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("portal", "hospital-dashboard");
+        url.searchParams.delete("page");
+        window.history.replaceState({ portal: "hospital-dashboard" }, "", `${window.location.pathname}${url.search}`);
+        setPortal("hospital-dashboard");
+        setAdminPage("Dashboard");
+        return;
+      }
+
+      if (adminSessionActive()) {
+        const requestedPage = normalizedPortal === "admin" ? normalizeAdminPage(pageFromUrl || "Dashboard") : "Profile";
+
+        if (normalizedPortal !== "admin" || requestedPage !== "Profile") {
+          const url = new URL(window.location.href);
+          url.searchParams.set("portal", "admin");
+          url.searchParams.set("page", "Profile");
+          window.history.replaceState({ portal: "admin", page: "Profile" }, "", `${window.location.pathname}${url.search}`);
+          setPortal("admin");
+          setAdminPage("Profile");
+          return;
+        }
+      }
+
+      if (normalizedPortal === "admin" && !adminSessionActive()) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("portal", "admin-login");
+        url.searchParams.delete("page");
+        window.history.replaceState({ portal: "admin-login" }, "", `${window.location.pathname}${url.search}`);
+        setPortal("admin-login");
+        setAdminPage("Dashboard");
+        return;
+      }
+
+      setPortal(normalizedPortal);
+
+      if (normalizedPortal === "admin") {
+        setAdminPage(normalizeAdminPage(pageFromUrl || "Dashboard"));
+      } else if (normalizedPortal === "admin-login") {
+        setAdminPage("Dashboard");
+      } else {
+        setAdminPage("Dashboard");
+      }
+    };
+
+    window.addEventListener("popstate", syncPortalFromUrl);
+    syncPortalFromUrl();
+
+    return () => {
+      window.removeEventListener("popstate", syncPortalFromUrl);
+    };
+  }, []);
+
+  const navigateHospitalPortal = (page) => {
+    const normalizedPage = String(page ?? "").trim().toLowerCase();
+
+    if (["selection", "portalselection", "portal-selection", "portalchoice", "portal-choice"].includes(normalizedPage)) {
+      updatePortalState("selection");
+      return;
+    }
+
+    if (["hospitallogin", "hospitallogin", "hospital-login", "login", "hospital"].includes(normalizedPage)) {
+      updatePortalState("hospital-login");
+      return;
+    }
+
+    if (["hospitalregister", "hospital-register", "register"].includes(normalizedPage)) {
+      updatePortalState("hospital-register");
+      return;
+    }
+
+    if (["hospitaldashboard", "hospital-dashboard", "dashboard"].includes(normalizedPage)) {
+      updatePortalState("hospital-dashboard");
+      return;
+    }
+  };
 
 
   /* FIRST SCREEN */
@@ -654,20 +1198,65 @@ export default function App() {
 
     return (
       <PortalSelection
-        setPortal={setPortal}
+        setPortal={updatePortalState}
       />
     );
 
   }
 
 
+  /* ADMIN LOGIN */
+
+  if (portal === "admin-login") {
+    return (
+      <AdminLogin
+        onLogin={() => {
+          updatePortalState("admin", "Dashboard", "replace");
+        }}
+        onBack={() => {
+          clearAdminSession();
+          updatePortalState("selection", null, "replace");
+        }}
+        onRegister={() => updatePortalState("admin-register")}
+      />
+    );
+  }
+
+
+  /* ADMIN REGISTER */
+
+  if (portal === "admin-register") {
+    return (
+      <AdminRegister
+        onBackToLogin={() => updatePortalState("admin-login")}
+      />
+    );
+  }
+
+
   /* ADMIN PORTAL */
 
   if (portal === "admin") {
+    if (!adminSessionActive()) {
+      return (
+        <AdminLogin
+          onLogin={() => updatePortalState("admin", "Dashboard", "replace")}
+          onBack={() => updatePortalState("selection", null, "replace")}
+          onRegister={() => updatePortalState("admin-register")}
+        />
+      );
+    }
 
     return (
       <AdminPortal
-        setPortal={setPortal}
+        activePage={adminPage}
+        setActivePage={(nextPage) => updatePortalState("admin", nextPage)}
+        setPortal={(nextPortal, nextPage = null) => {
+          if (nextPortal === "selection" || nextPortal === "admin-login") {
+            clearAdminSession();
+          }
+          updatePortalState(nextPortal, nextPage);
+        }}
       />
     );
 
@@ -676,34 +1265,11 @@ export default function App() {
 
   /* HOSPITAL LOGIN */
 
-  if (portal === "hospital-login") {
+  if (portal === "hospital" || portal === "hospital-login") {
 
     return (
       <HospitalLogin
-        setActivePage={(page) => {
-
-          if (
-            page === "HospitalRegister" ||
-            page === "register"
-          ) {
-            setPortal("hospital-register");
-          }
-
-          else if (
-            page === "HospitalDashboard" ||
-            page === "dashboard"
-          ) {
-            setPortal("hospital-dashboard");
-          }
-
-          else if (
-            page === "selection" ||
-            page === "portal-selection"
-          ) {
-            setPortal("selection");
-          }
-
-        }}
+        setActivePage={navigateHospitalPortal}
       />
     );
 
@@ -716,30 +1282,7 @@ export default function App() {
 
     return (
       <HospitalRegister
-        setActivePage={(page) => {
-
-          if (
-            page === "HospitalLogin" ||
-            page === "login"
-          ) {
-            setPortal("hospital-login");
-          }
-
-          else if (
-            page === "HospitalDashboard" ||
-            page === "dashboard"
-          ) {
-            setPortal("hospital-dashboard");
-          }
-
-          else if (
-            page === "selection" ||
-            page === "portal-selection"
-          ) {
-            setPortal("selection");
-          }
-
-        }}
+        setActivePage={navigateHospitalPortal}
       />
     );
 
@@ -752,24 +1295,8 @@ export default function App() {
 
     return (
       <HospitalDashboard
-        setPortal={setPortal}
-        setActivePage={(page) => {
-
-          if (
-            page === "selection" ||
-            page === "portal-selection"
-          ) {
-            setPortal("selection");
-          }
-
-          else if (
-            page === "login" ||
-            page === "HospitalLogin"
-          ) {
-            setPortal("hospital-login");
-          }
-
-        }}
+        setPortal={updatePortalState}
+        setActivePage={navigateHospitalPortal}
       />
     );
 
@@ -778,7 +1305,7 @@ export default function App() {
 
   return (
     <PortalSelection
-      setPortal={setPortal}
+      setPortal={updatePortalState}
     />
   );
 }

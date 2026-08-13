@@ -63,6 +63,18 @@ export default function HospitalVerification({ setActivePage }) {
     setSelectedHospital(null);
   };
 
+  const handleSuspendReview = (id) => {
+    setHospitals((current) =>
+      current.map((hospital) =>
+        hospital.id === id
+          ? { ...hospital, status: "Suspended" }
+          : hospital
+      )
+    );
+
+    setSelectedHospital(null);
+  };
+
   const pendingCount = hospitals.filter(
     (hospital) => hospital.status === "Pending"
   ).length;
@@ -73,6 +85,10 @@ export default function HospitalVerification({ setActivePage }) {
 
   const rejectedCount = hospitals.filter(
     (hospital) => hospital.status === "Rejected"
+  ).length;
+
+  const suspendedCount = hospitals.filter(
+    (hospital) => hospital.status === "Suspended"
   ).length;
 
   return (
@@ -269,6 +285,43 @@ export default function HospitalVerification({ setActivePage }) {
             }}
           >
             {rejectedCount}
+          </strong>
+        </div>
+
+        <div
+          style={{
+            background: "#ffffff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "16px",
+            padding: "22px",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "25px",
+              marginBottom: "12px",
+            }}
+          >
+            ⛔
+          </div>
+
+          <div
+            style={{
+              color: "#64748b",
+              fontSize: "14px",
+              marginBottom: "5px",
+            }}
+          >
+            Suspended
+          </div>
+
+          <strong
+            style={{
+              fontSize: "28px",
+              color: "#7c2d12",
+            }}
+          >
+            {suspendedCount}
           </strong>
         </div>
       </div>
@@ -622,22 +675,46 @@ export default function HospitalVerification({ setActivePage }) {
               <div
                 style={{
                   marginTop: "24px",
-                  padding: "14px",
-                  borderRadius: "10px",
-                  background:
-                    selectedHospital.status === "Verified"
-                      ? "#f0fdf4"
-                      : "#fef2f2",
-                  color:
-                    selectedHospital.status === "Verified"
-                      ? "#15803d"
-                      : "#dc2626",
-                  fontWeight: "700",
-                  textAlign: "center",
+                  display: "grid",
+                  gap: "12px",
                 }}
               >
-                This application has already been{" "}
-                {selectedHospital.status.toLowerCase()}.
+                <div
+                  style={{
+                    padding: "14px",
+                    borderRadius: "10px",
+                    background:
+                      selectedHospital.status === "Verified"
+                        ? "#f0fdf4"
+                        : "#fef2f2",
+                    color:
+                      selectedHospital.status === "Verified"
+                        ? "#15803d"
+                        : "#dc2626",
+                    fontWeight: "700",
+                    textAlign: "center",
+                  }}
+                >
+                  This application has already been{" "}
+                  {selectedHospital.status.toLowerCase()}.
+                </div>
+
+                <button
+                  onClick={() =>
+                    handleSuspendReview(selectedHospital.id)
+                  }
+                  style={{
+                    height: "48px",
+                    border: "1px solid #dbe5f0",
+                    borderRadius: "10px",
+                    background: "#f8fafc",
+                    color: "#0f2747",
+                    fontWeight: "700",
+                    cursor: "pointer",
+                  }}
+                >
+                  Suspend
+                </button>
               </div>
             )}
           </div>
@@ -721,6 +798,18 @@ function statusStyle(status) {
       borderRadius: "999px",
       background: "#fee2e2",
       color: "#dc2626",
+      fontSize: "12px",
+      fontWeight: "700",
+    };
+  }
+
+  if (status === "Suspended") {
+    return {
+      display: "inline-flex",
+      padding: "6px 10px",
+      borderRadius: "999px",
+      background: "#ffedd5",
+      color: "#9a4d00",
       fontSize: "12px",
       fontWeight: "700",
     };

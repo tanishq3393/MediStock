@@ -4,8 +4,9 @@ import transfers from "../data/transfers";
 function Transfers() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All");
+  const [transferList, setTransferList] = useState(transfers);
 
-  const filteredTransfers = transfers.filter((transfer) => {
+  const filteredTransfers = transferList.filter((transfer) => {
     const matchesSearch =
       `${transfer.medicine} ${transfer.fromHospital} ${transfer.toHospital}`
         .toLowerCase()
@@ -18,25 +19,29 @@ function Transfers() {
     return matchesSearch && matchesStatus;
   });
 
-  const pending = transfers.filter(
+  const pending = transferList.filter(
     (item) => item.status === "Pending"
   ).length;
 
-  const approved = transfers.filter(
+  const approved = transferList.filter(
     (item) => item.status === "Approved"
   ).length;
 
-  const inTransit = transfers.filter(
+  const inTransit = transferList.filter(
     (item) => item.status === "In Transit"
   ).length;
 
-  const completed = transfers.filter(
+  const completed = transferList.filter(
     (item) => item.status === "Completed"
   ).length;
 
   const handleApprove = (transfer) => {
-    alert(
-      `Transfer approved!\n\n${transfer.quantity} ${transfer.unit} of ${transfer.medicine}\n\nFrom: ${transfer.fromHospital}\nTo: ${transfer.toHospital}`
+    setTransferList((current) =>
+      current.map((item) =>
+        item.id === transfer.id
+          ? { ...item, status: "Approved" }
+          : item
+      )
     );
   };
 
@@ -46,7 +51,13 @@ function Transfers() {
     );
 
     if (confirmReject) {
-      alert("Transfer rejected.");
+      setTransferList((current) =>
+        current.map((item) =>
+          item.id === transfer.id
+            ? { ...item, status: "Rejected" }
+            : item
+        )
+      );
     }
   };
 

@@ -63,18 +63,78 @@ export default function HospitalInventory() {
     sellingPrice: "",
   });
 
+  const getExpiryDiscountRule = (expiryDate) => {
+    if (!expiryDate) {
+      return { valid: false, error: "Please select an expiry date." };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const expiry = new Date(`${expiryDate}T00:00:00`);
+    expiry.setHours(0, 0, 0, 0);
+
+    if (Number.isNaN(expiry.getTime())) {
+      return { valid: false, error: "Invalid expiry date." };
+    }
+
+    const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      return { valid: false, error: "Medicine is already expired and cannot be listed." };
+    }
+
+    if (diffDays <= 30) {
+      return { valid: false, error: "Medicine expires within 1 month and is not valid for listing." };
+    }
+
+    if (diffDays <= 90) {
+      return { valid: true, discountPercent: 100, sellingPriceMultiplier: 0 };
+    }
+
+    if (diffDays <= 180) {
+      return { valid: true, discountPercent: 70, sellingPriceMultiplier: 0.3 };
+    }
+
+    if (diffDays <= 365) {
+      return { valid: true, discountPercent: 50, sellingPriceMultiplier: 0.5 };
+    }
+
+    return { valid: true, discountPercent: 0, sellingPriceMultiplier: 1 };
+  };
+
+  const calculateSellingPrice = (mrpValue, expiryValue) => {
+    const mrp = Number(mrpValue);
+    const expiryRule = getExpiryDiscountRule(expiryValue);
+
+    if (!mrp || !expiryValue || !expiryRule.valid) {
+      return { valid: false, message: expiryRule.error || "Please provide MRP and expiry date." };
+    }
+
+    const calculatedPrice = Number((mrp * expiryRule.sellingPriceMultiplier).toFixed(2));
+
+    return {
+      valid: true,
+      price: calculatedPrice,
+      concession: expiryRule.discountPercent,
+      message: "",
+    };
+  };
+
   const updateForm = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
   const calculateConcession = () => {
     const mrp = Number(form.mrp);
-    const selling = Number(form.sellingPrice);
+    const selling = Number(form.sellingPrice || 0);
 
-    if (!mrp || !selling) return 0;
+    if (!mrp) return 0;
+    if (selling === 0) return 100;
 
     return Math.round(
       ((mrp - selling) / mrp) * 100
@@ -89,17 +149,21 @@ export default function HospitalInventory() {
       !form.batch ||
       !form.expiry ||
       !form.quantity ||
-      !form.mrp ||
-      !form.sellingPrice
+      !form.mrp
     ) {
       alert("Please fill all required fields.");
       return;
     }
 
-    const sellingPrice =
-      Number(form.sellingPrice);
+    const pricing = calculateSellingPrice(form.mrp, form.expiry);
+
+    if (!pricing.valid) {
+      alert(pricing.message);
+      return;
+    }
 
     const mrp = Number(form.mrp);
+    const sellingPrice = pricing.price;
 
     if (sellingPrice > mrp) {
       alert(
@@ -118,7 +182,7 @@ export default function HospitalInventory() {
       unit: form.unit,
       mrp,
       sellingPrice,
-      concession: calculateConcession(),
+      concession: pricing.concession,
       listed: true,
     };
 

@@ -73,18 +73,26 @@ export default function HospitalMarketplace() {
   ];
 
   const filteredListings = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    const normalizedCategory = (category || "All").trim();
+
     return listings.filter((item) => {
+      const medicineMatches = item.medicine
+        .toLowerCase()
+        .includes(normalizedSearch);
+
+      const sellerMatches = item.seller
+        .toLowerCase()
+        .includes(normalizedSearch);
+
       const matchesSearch =
-        item.medicine
-          .toLowerCase()
-          .includes(search.toLowerCase()) ||
-        item.seller
-          .toLowerCase()
-          .includes(search.toLowerCase());
+        normalizedSearch === "" ||
+        medicineMatches ||
+        sellerMatches;
 
       const matchesCategory =
-        category === "All" ||
-        item.category === category;
+        normalizedCategory === "All" ||
+        item.category.toLowerCase() === normalizedCategory.toLowerCase();
 
       return matchesSearch && matchesCategory;
     });

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { loginHospital } from "../../data/hospitalStorage";
 import "./HospitalAuth.css";
 
 export default function HospitalLogin({ setActivePage }) {
@@ -16,7 +17,13 @@ export default function HospitalLogin({ setActivePage }) {
       return;
     }
 
-    // Demo login
+    const result = loginHospital(email, password);
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
     setActivePage("HospitalDashboard");
   };
 

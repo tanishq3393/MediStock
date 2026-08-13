@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { registerHospital } from "../../data/hospitalStorage";
 import "./HospitalAuth.css";
 
 export default function HospitalRegister({ setActivePage }) {
@@ -76,12 +77,23 @@ export default function HospitalRegister({ setActivePage }) {
       return;
     }
 
-    // Demo registration
-    alert(
-      "Hospital registration submitted successfully. Your documents will be reviewed by the MediStock administrator."
-    );
+    try {
+      registerHospital({
+        ...formData,
+        documents,
+      });
 
-    setActivePage("HospitalLogin");
+      alert(
+        "Hospital registration submitted successfully. Your hospital account is now active."
+      );
+
+      setActivePage("HospitalLogin");
+    } catch (submitError) {
+      setError(
+        submitError.message ||
+          "Unable to register this hospital right now."
+      );
+    }
   };
 
   return (

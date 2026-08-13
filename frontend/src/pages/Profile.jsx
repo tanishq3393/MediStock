@@ -1,15 +1,41 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-function Profile() {
-  const [profile, setProfile] = useState({
-    name: "Admin User",
-    email: "admin@medistock.gov.in",
-    phone: "+91 98765 43210",
-    role: "System Administrator",
-    hospital: "MediStock Central Office",
+function Profile({ onLogout }) {
+  const getStoredProfile = () => {
+    try {
+      const session = JSON.parse(localStorage.getItem("medistock_admin_session") || "{}");
+      const fallback = {
+        name: session.name || "Admin User",
+        email: session.email || "",
+        phone: session.phone || "",
+        role: session.role || session.department || "System Administrator",
+        hospital: session.department || "MediStock Central Office",
+      };
+
+      return fallback;
+    } catch (error) {
+      return {
+        name: "Admin User",
+        email: "",
+        phone: "",
+        role: "System Administrator",
+        hospital: "MediStock Central Office",
+      };
+    }
+  };
+
+  const [profile, setProfile] = useState(getStoredProfile);
+  const [editing, setEditing] = useState(false);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
 
-  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    setProfile(getStoredProfile());
+  }, []);
 
   const handleChange = (e) => {
     setProfile({
@@ -19,8 +45,110 @@ function Profile() {
   };
 
   const handleSave = () => {
+    try {
+      const storedAdmins = JSON.parse(localStorage.getItem("medistock_admin_accounts") || "[]");
+      const currentSession = JSON.parse(localStorage.getItem("medistock_admin_session") || "{}");
+      const accountIndex = storedAdmins.findIndex(
+        (admin) => admin.email.toLowerCase() === (currentSession.email || profile.email).toLowerCase()
+      );
+
+      if (accountIndex >= 0) {
+        const targetEmail = profile.email.trim();
+        const emailTakenByAnotherUser = storedAdmins.some(
+          (admin, index) =>
+            index !== accountIndex &&
+            admin.email.toLowerCase() === targetEmail.toLowerCase()
+        );
+
+        if (emailTakenByAnotherUser) {
+          window.alert("This email is already used by another admin account.");
+          return;
+        }
+
+        const updatedAdmin = {
+          ...storedAdmins[accountIndex],
+          name: profile.name.trim(),
+          email: targetEmail,
+          phone: profile.phone.trim(),
+          department: profile.role.trim(),
+        };
+
+        storedAdmins[accountIndex] = updatedAdmin;
+        localStorage.setItem("medistock_admin_accounts", JSON.stringify(storedAdmins));
+
+        localStorage.setItem(
+          "medistock_admin_session",
+          JSON.stringify({
+            email: targetEmail,
+            name: profile.name.trim(),
+            phone: profile.phone.trim(),
+            role: profile.role.trim(),
+            department: profile.role.trim(),
+          })
+        );
+      } else {
+        localStorage.setItem(
+          "medistock_admin_session",
+          JSON.stringify({
+            email: profile.email.trim(),
+            name: profile.name.trim(),
+            phone: profile.phone.trim(),
+            role: profile.role.trim(),
+            department: profile.role.trim(),
+          })
+        );
+      }
+    } catch (error) {
+      window.alert("Unable to save profile changes right now.");
+      return;
+    }
+
     setEditing(false);
     window.alert("Profile updated successfully.");
+  };
+
+  const handlePasswordChange = (event) => {
+    event.preventDefault();
+
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      window.alert("Please fill in all password fields.");
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 6) {
+      window.alert("New password must be at least 6 characters long.");
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      window.alert("New passwords do not match.");
+      return;
+    }
+
+    try {
+      const storedAdmins = JSON.parse(localStorage.getItem("medistock_admin_accounts") || "[]");
+      const session = JSON.parse(localStorage.getItem("medistock_admin_session") || "{}");
+      const email = (session.email || profile.email || "").trim();
+      const accountIndex = storedAdmins.findIndex((admin) => admin.email.toLowerCase() === email.toLowerCase());
+
+      if (accountIndex === -1) {
+        window.alert("No matching admin account was found.");
+        return;
+      }
+
+      if (storedAdmins[accountIndex].password !== passwordForm.currentPassword) {
+        window.alert("Current password is incorrect.");
+        return;
+      }
+
+      storedAdmins[accountIndex].password = passwordForm.newPassword;
+      localStorage.setItem("medistock_admin_accounts", JSON.stringify(storedAdmins));
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      setShowPasswordForm(false);
+      window.alert("Password changed successfully.");
+    } catch (error) {
+      window.alert("Unable to update the password right now.");
+    }
   };
 
   return (
@@ -43,12 +171,20 @@ function Profile() {
             ✏️ Edit Profile
           </button>
         ) : (
-          <button
-            className="primary-btn"
-            onClick={handleSave}
-          >
-            ✓ Save Changes
-          </button>
+          <div className="profile-action-row">
+            <button
+              className="secondary-btn profile-cancel-btn"
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
+            <button
+              className="primary-btn profile-save-btn"
+              onClick={handleSave}
+            >
+              ✓ Save Changes
+            </button>
+          </div>
         )}
       </div>
 
@@ -270,15 +406,66 @@ function Profile() {
           </span>
         </div>
 
+        {showPasswordForm && (
+          <form className="profile-form" onSubmit={handlePasswordChange} style={{ marginTop: "18px" }}>
+            <div className="form-group">
+              <label>Current Password</label>
+              <input
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={(event) =>
+                  setPasswordForm((previous) => ({
+                    ...previous,
+                    currentPassword: event.target.value,
+                  }))
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label>New Password</label>
+              <input
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={(event) =>
+                  setPasswordForm((previous) => ({
+                    ...previous,
+                    newPassword: event.target.value,
+                  }))
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Confirm New Password</label>
+              <input
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={(event) =>
+                  setPasswordForm((previous) => ({
+                    ...previous,
+                    confirmPassword: event.target.value,
+                  }))
+                }
+              />
+            </div>
+
+            <div className="profile-action-row" style={{ marginTop: "12px" }}>
+              <button type="button" className="secondary-btn profile-cancel-btn" onClick={() => setShowPasswordForm(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="primary-btn profile-save-btn">
+                Save Password
+              </button>
+            </div>
+          </form>
+        )}
+
         <div className="security-actions">
 
           <button
             className="secondary-btn"
-            onClick={() =>
-              window.alert(
-                "Change password form will open here."
-              )
-            }
+            onClick={() => setShowPasswordForm((previous) => !previous)}
           >
             🔑 Change Password
           </button>
@@ -296,11 +483,16 @@ function Profile() {
 
           <button
             className="danger-btn"
-            onClick={() =>
+            onClick={() => {
+              if (onLogout) {
+                onLogout();
+                return;
+              }
+
               window.alert(
                 "Logout functionality will be connected later."
-              )
-            }
+              );
+            }}
           >
             🚪 Logout
           </button>

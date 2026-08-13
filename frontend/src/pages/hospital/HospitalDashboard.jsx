@@ -1,11 +1,67 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  getCurrentHospital,
+  logoutHospital,
+  updateHospital,
+} from "../../data/hospitalStorage";
 import HospitalInventory from "./HospitalInventory";
 import HospitalMarketplace from "./HospitalMarketplace";
 import HospitalIncomingRequests from "./HospitalIncomingRequests";
 import "./HospitalDashboard.css";
 
 export default function HospitalDashboard({ setActivePage }) {
-  const [activeTab, setActiveTab] = useState("Dashboard");
+  const getTabFromUrl = () => {
+    if (typeof window === "undefined") {
+      return "Dashboard";
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    return ["Dashboard", "My Inventory", "Marketplace", "My Requests", "Incoming Requests", "My Sales", "Transfers", "Profile"].includes(tab || "") ? tab : "Dashboard";
+  };
+
+  const [activeTab, setActiveTabState] = useState(() => getTabFromUrl());
+  const [hospital, setHospital] = useState(() => getCurrentHospital());
+
+  const setActiveTab = (nextTab) => {
+    const safeTab = ["Dashboard", "My Inventory", "Marketplace", "My Requests", "Incoming Requests", "My Sales", "Transfers", "Profile"].includes(nextTab) ? nextTab : "Dashboard";
+    setActiveTabState(safeTab);
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("portal", "hospital-dashboard");
+    if (safeTab === "Dashboard") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", safeTab);
+    }
+
+    window.history.pushState({ portal: "hospital-dashboard", tab: safeTab }, "", `${window.location.pathname}${url.search}`);
+  };
+
+  useEffect(() => {
+    const refreshHospital = () => setHospital(getCurrentHospital());
+    refreshHospital();
+    window.addEventListener("storage", refreshHospital);
+
+    const handlePopState = () => {
+      const nextTab = getTabFromUrl();
+      setActiveTabState(nextTab);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("storage", refreshHospital);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  const hospitalName = hospital?.hospitalName || "City Hospital";
+  const hospitalInitials = hospitalName
+    .split(" ")
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("") || "CH";
 
   const menuItems = [
     {
@@ -36,6 +92,10 @@ export default function HospitalDashboard({ setActivePage }) {
       name: "Transfers",
       icon: "🚚",
     },
+    {
+      name: "Profile",
+      icon: "👤",
+    },
   ];
 
   const renderContent = () => {
@@ -44,6 +104,7 @@ export default function HospitalDashboard({ setActivePage }) {
         return (
           <DashboardHome
             setActiveTab={setActiveTab}
+            hospitalName={hospitalName}
           />
         );
 
@@ -83,10 +144,23 @@ export default function HospitalDashboard({ setActivePage }) {
           />
         );
 
+      case "Profile":
+        return (
+          <HospitalProfile
+            hospital={hospital}
+            onHospitalUpdate={setHospital}
+            onLogout={() => {
+              logoutHospital();
+              setActivePage("HospitalLogin");
+            }}
+          />
+        );
+
       default:
         return (
           <DashboardHome
             setActiveTab={setActiveTab}
+            hospitalName={hospitalName}
           />
         );
     }
@@ -115,18 +189,22 @@ export default function HospitalDashboard({ setActivePage }) {
 
         {/* HOSPITAL PROFILE */}
 
-        <div className="hospital-mini-profile">
+        <button
+          type="button"
+          className="hospital-mini-profile"
+          onClick={() => setActiveTab("Profile")}
+        >
 
           <div className="hospital-mini-avatar">
-            CH
+            {hospitalInitials}
           </div>
 
           <div>
-            <strong>City Hospital</strong>
+            <strong>{hospitalName}</strong>
             <span>✓ Verified Hospital</span>
           </div>
 
-        </div>
+        </button>
 
 
         <div className="hospital-sidebar-title">
@@ -165,43 +243,6 @@ export default function HospitalDashboard({ setActivePage }) {
         </nav>
 
 
-        {/* BOTTOM */}
-
-        <div className="hospital-sidebar-bottom">
-
-          <button
-            className="hospital-menu-item"
-            onClick={() =>
-              setActivePage("PortalChoice")
-            }
-          >
-            <span className="hospital-menu-icon">
-              ⇄
-            </span>
-
-            <span>
-              Switch Portal
-            </span>
-          </button>
-
-
-          <button
-            className="hospital-menu-item"
-            onClick={() =>
-              setActivePage("PortalChoice")
-            }
-          >
-            <span className="hospital-menu-icon">
-              ↪
-            </span>
-
-            <span>
-              Logout
-            </span>
-          </button>
-
-        </div>
-
       </aside>
 
 
@@ -229,13 +270,13 @@ export default function HospitalDashboard({ setActivePage }) {
           <div className="hospital-user">
 
             <div className="hospital-user-avatar">
-              CH
+              {hospitalInitials}
             </div>
 
             <div>
 
               <strong>
-                City Hospital
+                {hospitalName}
               </strong>
 
               <span>
@@ -268,7 +309,7 @@ export default function HospitalDashboard({ setActivePage }) {
    DASHBOARD HOME
 ===================================================== */
 
-function DashboardHome({ setActiveTab }) {
+function DashboardHome({ setActiveTab, hospitalName }) {
   return (
     <div>
 
@@ -281,7 +322,7 @@ function DashboardHome({ setActiveTab }) {
           </span>
 
           <h2>
-            Welcome back, City Hospital
+            Welcome back, {hospitalName}
           </h2>
 
           <p>
@@ -664,6 +705,207 @@ function InventoryRow({
   );
 }
 
+
+/* =====================================================
+   HOSPITAL PROFILE
+===================================================== */
+
+function HospitalProfile({ hospital, onLogout, onHospitalUpdate }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    hospitalName: hospital?.hospitalName || "",
+    registrationNumber: hospital?.registrationNumber || "",
+    contactPerson: hospital?.contactPerson || "",
+    email: hospital?.email || "",
+    phone: hospital?.phone || "",
+    address: hospital?.address || "",
+    city: hospital?.city || "",
+    state: hospital?.state || "",
+    pincode: hospital?.pincode || "",
+  });
+
+  useEffect(() => {
+    if (!hospital) {
+      return;
+    }
+
+    setFormData({
+      hospitalName: hospital.hospitalName || "",
+      registrationNumber: hospital.registrationNumber || "",
+      contactPerson: hospital.contactPerson || "",
+      email: hospital.email || "",
+      phone: hospital.phone || "",
+      address: hospital.address || "",
+      city: hospital.city || "",
+      state: hospital.state || "",
+      pincode: hospital.pincode || "",
+    });
+  }, [hospital]);
+
+  if (!hospital) {
+    return (
+      <div className="hospital-profile-page">
+        <div className="hospital-profile-card empty-state">
+          <h3>No hospital session found</h3>
+          <p>Please log in again to access your hospital profile.</p>
+          <button className="hospital-primary-btn" onClick={onLogout}>
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const profileFields = [
+    ["Hospital Name", hospital.hospitalName],
+    ["Registration Number", hospital.registrationNumber],
+    ["Contact Person", hospital.contactPerson],
+    ["Email", hospital.email],
+    ["Phone", hospital.phone],
+    ["Address", hospital.address],
+    ["City", hospital.city],
+    ["State", hospital.state],
+    ["Pincode", hospital.pincode],
+    ["Status", hospital.status || "Approved"],
+  ];
+
+  const editableFields = [
+    { key: "hospitalName", label: "Hospital Name" },
+    { key: "registrationNumber", label: "Registration Number" },
+    { key: "contactPerson", label: "Contact Person" },
+    { key: "email", label: "Email" },
+    { key: "phone", label: "Phone" },
+    { key: "address", label: "Address" },
+    { key: "city", label: "City" },
+    { key: "state", label: "State" },
+    { key: "pincode", label: "Pincode" },
+  ];
+
+  const handleFieldChange = (key, value) => {
+    setFormData((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  };
+
+  const handleSave = () => {
+    const updated = updateHospital(hospital.id, {
+      ...formData,
+      email: formData.email.trim(),
+    });
+
+    if (updated) {
+      onHospitalUpdate?.(updated);
+      setIsEditing(false);
+    }
+  };
+
+  return (
+    <div className="hospital-profile-page">
+      <div className="hospital-profile-header">
+        <div>
+          <span className="hospital-header-label">HOSPITAL PROFILE</span>
+          <h2>{hospital.hospitalName}</h2>
+          <p>Manage registered hospital information and account access.</p>
+        </div>
+      </div>
+
+      <div className="hospital-profile-card">
+        <div className="hospital-profile-top">
+          <div className="hospital-mini-avatar large">
+            {hospital.hospitalName
+              .split(" ")
+              .slice(0, 2)
+              .map((word) => word.charAt(0).toUpperCase())
+              .join("") || "CH"}
+          </div>
+
+          <div>
+            <strong>{hospital.hospitalName}</strong>
+            <span>Verified hospital account</span>
+          </div>
+        </div>
+
+        {isEditing ? (
+          <div className="hospital-profile-grid">
+            {editableFields.map(({ key, label }) => (
+              <div key={key} className="hospital-profile-field">
+                <span>{label}</span>
+                <input
+                  type="text"
+                  value={formData[key] || ""}
+                  onChange={(e) => handleFieldChange(key, e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="hospital-profile-grid">
+            {profileFields.map(([label, value]) => (
+              <div key={label} className="hospital-profile-field">
+                <span>{label}</span>
+                <strong>{value || "—"}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {hospital.documents && Object.keys(hospital.documents).length > 0 && (
+          <div className="hospital-profile-documents">
+            <h3>Uploaded Documents</h3>
+            <ul>
+              {Object.entries(hospital.documents).map(([key, value]) => (
+                <li key={key}>
+                  {key
+                    .replace(/([A-Z])/g, " $1")
+                    .replace(/^./, (char) => char.toUpperCase())}
+                  : {value || "Not uploaded"}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="hospital-profile-actions">
+          {isEditing ? (
+            <>
+              <button
+                type="button"
+                className="hospital-secondary-btn"
+                onClick={() => setIsEditing(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="hospital-primary-btn"
+                onClick={handleSave}
+              >
+                Save Changes
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="hospital-secondary-btn"
+              onClick={() => setIsEditing(true)}
+            >
+              Edit Profile
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="hospital-primary-btn danger"
+            onClick={onLogout}
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* =====================================================
    PLACEHOLDER

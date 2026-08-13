@@ -115,13 +115,18 @@ export function registerHospital(data) {
       data.contactPerson || "",
 
     documents:
-      data.documents || {},
+      Object.fromEntries(
+        Object.entries(data.documents || {}).map(
+          ([key, value]) => [
+            key,
+            value && typeof value === "object" && value.name
+              ? value.name
+              : value || "",
+          ]
+        )
+      ),
 
-    /*
-     * New hospitals must be approved
-     * before they can use the portal.
-     */
-    status: "pending",
+    status: "approved",
 
     inventory:
       data.inventory || [],
